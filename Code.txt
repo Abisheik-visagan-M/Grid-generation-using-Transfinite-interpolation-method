@@ -1,0 +1,62 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Define grid resolution
+grid_size = {
+    "num_xi": 101,  # Number of steps in ξ direction
+    "num_eta": 81   # Number of steps in η direction
+}
+
+# Define physical domain parameters
+domain_params = {
+    "a": 1,   # Semi-major axis of ellipse
+    "b": 0.5, # Semi-minor axis of ellipse
+    "R": 20   # Outer boundary radius
+}
+
+# Generate grid points in computational domain
+xi_values = np.linspace(0, 1, grid_size["num_xi"]) # 0 to 1 in xi using linspace with equal spacing
+eta_values = np.linspace(0, 1, grid_size["num_eta"])  # 0 to 1 in eeta using linspace with equal spacing
+
+# Dictionary to store grid data
+grid_data = {
+    "computational": {"x": [], "y": []},
+    "physical": {"x": [], "y": []}
+}
+
+# Create Computational Grid
+comp_x, comp_y = np.meshgrid(xi_values, eta_values)
+grid_data["computational"]["x"] = comp_x
+grid_data["computational"]["y"] = comp_y
+
+# Compute Physical Grid using Transfinite Interpolation
+phys_x = np.cos(2 * np.pi * comp_x) * ((1 - comp_y) * domain_params["a"] + comp_y * domain_params["R"])
+phys_y = np.sin(2 * np.pi * comp_x) * ((1 - comp_y) * domain_params["b"] + comp_y * domain_params["R"])
+
+grid_data["physical"]["x"] = phys_x
+grid_data["physical"]["y"] = phys_y
+
+# Function to plot grids
+def plot_grid(x_data, y_data, title, color):
+    plt.figure(figsize=(7, 7))
+    # Plot horizontal lines
+    for i in range(x_data.shape[0]):
+        plt.plot(x_data[i, :], y_data[i, :], color, linewidth=0.5)
+    # Plot vertical lines
+    for i in range(x_data.shape[1]):
+        plt.plot(x_data[:, i], y_data[:, i], color, linewidth=0.5)
+
+    plt.title(title)
+    plt.xlabel("X" if "Physical" in title else "ξ")
+    plt.ylabel("Y" if "Physical" in title else "η")
+    plt.axis("equal")
+    plt.grid(False)
+    plt.show()
+
+# Plot Computational Domain
+plot_grid(grid_data["computational"]["x"], grid_data["computational"]["y"], 
+          "Computational Domain (ξ, η)", 'b-')
+
+# Plot Physical Domain
+plot_grid(grid_data["physical"]["x"], grid_data["physical"]["y"], 
+          "Physical Domain Grid using Transfinite Interpolation", 'g-')
